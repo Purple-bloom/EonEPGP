@@ -1,0 +1,142 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Frame name="RowTemplate" virtual="true">
+        <Size x="280" y="25"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString name="$parentName" inherits="GameFontNormalSmall">
+                    <Anchors><Anchor point="LEFT"><Offset x="5" y="0"/></Anchor></Anchors>
+                </FontString>
+                <FontString name="$parentBid" inherits="GameFontNormalSmall">
+                    <Anchors><Anchor point="LEFT"><Offset x="120" y="0"/></Anchor></Anchors>
+                </FontString>
+                <FontString name="$parentPrio" inherits="GameFontNormalSmall">
+                    <Anchors><Anchor point="LEFT"><Offset x="170" y="0"/></Anchor></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentAwardButton" inherits="UIPanelButtonTemplate" text="WIN">
+                <Size x="60" y="20"/>
+                <Anchors><Anchor point="RIGHT"><Offset x="-5" y="0"/></Anchor></Anchors>
+                <Scripts>
+                    <OnClick>
+                        local parent = self:GetParent();
+                        if parent and parent.playerName then
+                            EonEPGP_Award(parent.playerName);
+                        else
+                            DEFAULT_CHAT_FRAME:AddMessage("Error: No player name found on this row!");
+                        end
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Frame>
+
+    <Frame name="EonEPGPFrame" inherits="BackdropTemplate" hidden="true" movable="true" enableMouse="true" frameStrata="DIALOG">
+        <Size x="290" y="330"/>
+        <Anchors><Anchor point="CENTER"/></Anchors>
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString name="EonEPGPTitle" inherits="GameFontNormalSmall" text="No Item Selected">
+                    <Anchors><Anchor point="TOP"><Offset x="0" y="-10"/></Anchor></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="EonEPGPCloseButton" inherits="UIPanelButtonTemplate" text="CLEAR LIST">
+                <Size x="80" y="22"/>
+                <Anchors><Anchor point="BOTTOMRIGHT"><Offset x="-10" y="10"/></Anchor></Anchors>
+                <Scripts><OnClick>EonEPGP_ClearEntries();</OnClick></Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>EonEPGP_OnLoad(self); self:RegisterForDrag("LeftButton");</OnLoad>
+            <OnEvent>EonEPGP_OnEvent(self, event, ...);</OnEvent>
+            <OnDragStart>self:StartMoving();</OnDragStart>
+            <OnDragStop>self:StopMovingOrSizing();</OnDragStop>
+        </Scripts>
+    </Frame>
+
+    <Frame name="PrioFrame" inherits="BackdropTemplate" hidden="true" movable="true" enableMouse="true" frameStrata="DIALOG">
+        <Size x="200" y="300"/>
+        <Anchors><Anchor point="CENTER"/></Anchors>
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString name="PrioText" inherits="GameFontNormal" justifyH="LEFT">
+                    <Anchors><Anchor point="TOPLEFT"><Offset x="10" y="-10"/></Anchor></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="PrioCloseButton" inherits="UIPanelButtonTemplate" text="CLOSE">
+                <Size x="80" y="22"/>
+                <Anchors><Anchor point="BOTTOMRIGHT"><Offset x="-10" y="10"/></Anchor></Anchors>
+                <Scripts><OnClick>Prio_Hide();</OnClick></Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>self:RegisterForDrag("LeftButton");</OnLoad>
+            <OnDragStart>self:StartMoving();</OnDragStart>
+            <OnDragStop>self:StopMovingOrSizing();</OnDragStop>
+        </Scripts>
+    </Frame>
+
+    <Frame name="EpgpLootTrigger" parent="UIParent">
+        <Scripts>
+            <OnLoad>self:RegisterEvent("LOOT_OPENED");</OnLoad>
+            <OnEvent>EonEPGP_OnLootOpen(self, event, ...);</OnEvent>
+        </Scripts>
+    </Frame>
+
+    <Frame name="EpgpLootInteractFrame" inherits="BackdropTemplate" hidden="true" movable="true" enableMouse="true" frameStrata="DIALOG">
+        <Size x="250" y="300"/>
+        <Anchors><Anchor point="CENTER"/></Anchors>
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString name="EpgpLootTitle" inherits="GameFontNormalSmall" text="LOOT">
+                    <Anchors><Anchor point="TOP"><Offset x="0" y="-10"/></Anchor></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="ItemFrameCloseButton" inherits="UIPanelButtonTemplate" text="SAVE CHANGES">
+                <Size x="110" y="22"/>
+                <Anchors><Anchor point="BOTTOMRIGHT"><Offset x="-10" y="10"/></Anchor></Anchors>
+                <Scripts><OnClick>EonEPGP_CloseItemFrame();</OnClick></Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>self:RegisterForDrag("LeftButton");</OnLoad>
+            <OnDragStart>self:StartMoving();</OnDragStart>
+            <OnDragStop>self:StopMovingOrSizing();</OnDragStop>
+        </Scripts>
+    </Frame>
+
+    <Button name="EpgpLootItemTemplate" virtual="true">
+        <Size x="230" y="30"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture name="$parentIcon" parentKey="Icon">
+                    <Size x="24" y="24"/>
+                    <Anchors><Anchor point="LEFT"><Offset x="5" y="0"/></Anchor></Anchors>
+                </Texture>
+                <FontString name="$parentText" parentKey="Text" inherits="GameFontNormalSmall" justifyH="LEFT">
+                    <Size x="130" y="24"/>
+                    <Anchors><Anchor point="LEFT"><Offset x="34" y="0"/></Anchor></Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentBidButton" parentKey="BidButton" inherits="UIPanelButtonTemplate" text="BID">
+                <Size x="50" y="20"/>
+                <Anchors><Anchor point="RIGHT"><Offset x="-5" y="0"/></Anchor></Anchors>
+                <Scripts>
+                    <OnClick>
+                        local parent = self:GetParent();
+                        EonEPGP_StartBidding(parent.itemSlot, parent.itemLink, parent.itemName);
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Button>
+</Ui>

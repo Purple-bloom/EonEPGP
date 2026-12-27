@@ -4,5 +4,8 @@
 ## Version: 1.0
 ## SavedVariables: EonEPGP, EonEPGPData, EonEPGPPrios
 
-EonEPGP.lua
-EonEPGP.xml
+EonEPGP_Core.lua
+EonEPGP_ControlPanel.lua
+EonEPGP_ControlPanel.xml
+EonEPGP_Loot.lua
+EonEPGP_Loot.xml
