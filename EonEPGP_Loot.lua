@@ -208,8 +208,34 @@ function Prio_Hide()
     if _G.PrioFrame then _G.PrioFrame:Hide() end
 end
 
+local function IsSecretString(val)
+    if type(val) ~= "string" then
+        return true
+    end
+    if issecretvalue and issecretvalue(val) then
+        return true
+    end
+    if C_Secrets and C_Secrets.ShouldBeSecret then
+        local ok, secret = pcall(C_Secrets.ShouldBeSecret, val)
+        if ok and secret then
+            return true
+        end
+    end
+    return false
+end
+
 function EonEPGP_OnEvent(_, event, message, sender)
     if event ~= "CHAT_MSG_WHISPER" or not message or not sender then return end
+
+    if IsSecretString(message) or IsSecretString(sender) then
+        return
+    end
+
+    local okLower, lowerMsg = pcall(string.lower, message)
+    if not okLower or type(lowerMsg) ~= "string" then
+        ns.Print("Received a whisper that was marked as secret by the game. Could not process it.")
+        return
+    end
 
     local lowerMsg = string.lower(message)
     if lowerMsg == "prio" then
