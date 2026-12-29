@@ -2,8 +2,8 @@ local addonName, ns = ...
 
 ns.DEFAULTS = {
     minRarity = 4,           -- 4 = Epic (Default)
-    enableAutolootBoE = false,
-    reloadOnSave = true,     -- Default to enabled
+    enableAutolootBoE = true,
+    enableAutolootBoP = false,
     minimapPos = 45          -- Default angle in degrees
 }
 
@@ -65,6 +65,11 @@ local TEXTBOX_BACKDROP = {
     edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
+
+function ns.getFullName(unit)
+    local firstName, lastName = UnitName(unit)
+    return firstName.." "..lastName
+end
 
 function ns.Print(msg, isError)
     local prefix = isError and "|cffff0000[EonEPGP]|r " or "|cff00ff00[EonEPGP]|r "
@@ -156,7 +161,7 @@ end
 function ns.GetSortedRaidMembers()
     local members = {}
     for i = 1, ns.GetRaidCount() do
-        local name = UnitName("raid" .. i)
+        local name = ns.getFullName("raid" .. i)
         if name and UnitIsConnected("raid" .. i) then
             table.insert(members, name)
         end
@@ -191,7 +196,7 @@ function ns.EvaluateBid(playerName, originalBid)
         if tier == "HIGH" then
             if currentPrio >= highThresh then return prefix .. "HIGH", "HIGH", isOS, changeReason end
             if currentPrio >= midThresh then
-                local reason = "Downgraded from HIGH to MID (Prio " .. string.format("%.2f", currentPrio) .. " < " .. highThresh .. ")"
+                local reason = "Downgraded from "..originalBid.." to MID (Prio " .. string.format("%.2f", currentPrio) .. " < " .. highThresh .. ")"
                 changeReason = changeReason and (changeReason .. " & " .. reason) or reason
                 return prefix .. "MID", "MID", isOS, changeReason
             end
@@ -199,7 +204,7 @@ function ns.EvaluateBid(playerName, originalBid)
         elseif tier == "MID" then
             if currentPrio >= midThresh then return prefix .. "MID", "MID", isOS, changeReason end
             if currentPrio >= lowThresh then
-                local reason = "Downgraded from MID to LOW (Prio " .. string.format("%.2f", currentPrio) .. " < " .. midThresh .. ")"
+                local reason = "Downgraded from "..originalBid.." to LOW (Prio " .. string.format("%.2f", currentPrio) .. " < " .. midThresh .. ")"
                 changeReason = changeReason and (changeReason .. " & " .. reason) or reason
                 return prefix .. "LOW", "LOW", isOS, changeReason
             end
@@ -274,7 +279,7 @@ function ns.AwardRaidReward(rewardId)
     local seenPlayers = {}
 
     for i = 1, raidCount do
-        local unitName = UnitName("raid" .. i)
+        local unitName = ns.getFullName("raid" .. i)
         if unitName then
             table.insert(raidMemberNames, unitName)
             local charData = ns.db.characters[string.lower(unitName)]
@@ -291,7 +296,7 @@ function ns.AwardRaidReward(rewardId)
 
     local awardedCount = 0
     for i = 1, raidCount do
-        local unitName = UnitName("raid" .. i)
+        local unitName = ns.getFullName("raid" .. i)
         if unitName then
             local lowerName = string.lower(unitName)
             local charData = ns.db.characters[lowerName]

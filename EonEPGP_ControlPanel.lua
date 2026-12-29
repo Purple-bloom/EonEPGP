@@ -114,18 +114,15 @@ function ns.LoadConfigIntoUI()
     if _G.EonEPGPAutolootCheck then
         _G.EonEPGPAutolootCheck:SetChecked(EonEPGP.enableAutolootBoE)
     end
-    if _G.EonEPGPReloadOnSaveCheck then
-        local reloadEnabled = (EonEPGP.reloadOnSave ~= nil) and EonEPGP.reloadOnSave or ns.DEFAULTS.reloadOnSave
-        _G.EonEPGPReloadOnSaveCheck:SetChecked(reloadEnabled)
+    if _G.EonEPGPAutolootBoPCheck then
+        _G.EonEPGPAutolootBoPCheck:SetChecked(EonEPGP.enableAutolootBoP)
     end
 end
 
 function EonEPGP_SaveConfig()
     EonEPGP.minRarity = UIDropDownMenu_GetSelectedValue(_G.EonEPGPRarityDropdown) or ns.DEFAULTS.minRarity
     EonEPGP.enableAutolootBoE = _G.EonEPGPAutolootCheck and _G.EonEPGPAutolootCheck:GetChecked() and true or false
-    if _G.EonEPGPReloadOnSaveCheck then
-        EonEPGP.reloadOnSave = _G.EonEPGPReloadOnSaveCheck:GetChecked() and true or false
-    end
+    EonEPGP.enableAutolootBoP = _G.EonEPGPAutolootBoPCheck and _G.EonEPGPAutolootBoPCheck:GetChecked() and true or false
     ns.Print("Settings saved successfully.")
     if _G.EonEPGPConfigFrame then _G.EonEPGPConfigFrame:Hide() end
 end
@@ -186,7 +183,7 @@ function EonEPGP_ImportFromString(input)
             for singleChar in string.gmatch(charList, "([^,]+)") do
                 local charName, roleType = string.match(singleChar, "^(.-)%-([^-]+)$")
                 if charName and roleType then
-                    charName = string.gsub(charName, "%s+", "")
+                    charName = string.match(charName, "^%s*(.-)%s*$")
                     roleType = string.gsub(roleType, "%s+", "")
                     local lowerName = string.lower(charName)
                     ns.db.characters[lowerName] = {
@@ -244,7 +241,8 @@ function EonEPGP_PresenceCheck()
 
     local missing = {}
     for i = 1, count do
-        local name = UnitName("raid" .. i)
+        local name, lastname = UnitName("raid" .. i)
+        name = name.." "..lastname
         if name then
             local charData = ns.db.characters[string.lower(name)]
             if not charData or not charData.playerId then

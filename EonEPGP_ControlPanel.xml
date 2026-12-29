@@ -33,17 +33,17 @@
                 <Scripts>
                     <OnLoad>
                         local label = self.Text or _G[self:GetName() .. "Text"];
-                        if label then label:SetText("Enable Autoloot for BoEs"); end
+                        if label then label:SetText("Enable Autoloot for BoEs (and remove them from loot window)"); end
                     </OnLoad>
                 </Scripts>
             </CheckButton>
 
-            <CheckButton name="EonEPGPReloadOnSaveCheck" inherits="UICheckButtonTemplate">
+            <CheckButton name="EonEPGPAutolootBoPCheck" inherits="UICheckButtonTemplate">
                 <Anchors><Anchor point="TOPLEFT" x="20" y="-135"/></Anchors>
                 <Scripts>
                     <OnLoad>
                         local label = self.Text or _G[self:GetName() .. "Text"];
-                        if label then label:SetText("Automatic UI Reloads to prevent data loss if game crashes"); end
+                        if label then label:SetText("Enable Autoloot for BoPs (they still get added to the loot window)"); end
                     </OnLoad>
                 </Scripts>
             </CheckButton>

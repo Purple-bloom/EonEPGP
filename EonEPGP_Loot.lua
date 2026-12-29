@@ -21,15 +21,8 @@ scannerTooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
 local function IsItemLinkBoP(itemLink)
     if not itemLink then return false end
-    scannerTooltip:ClearLines()
-    scannerTooltip:SetHyperlink(itemLink)
-    for i = 1, scannerTooltip:NumLines() do
-        local line = _G["EonEPGPBoPScannerTooltipTextLeft" .. i]
-        if line and line:GetText() == ITEM_BIND_ON_PICKUP then
-            return true
-        end
-    end
-    return false
+    local bindType = select(14, C_Item.GetItemInfo(itemLink))
+    return bindType == 1 -- Enum.ItemBind.OnAcquire
 end
 
 local function GetLootMethodSafe()
@@ -111,6 +104,15 @@ local function RefreshLootList()
     if _G.EpgpLootInteractFrame then _G.EpgpLootInteractFrame:Show() end
 end
 
+local function GiveItemToMasterLooter(itemIndex)
+    for raidIndex = 1, ns.GetRaidCount() do
+        local playerName = ns.getFullName("player")
+        if GetMasterLootCandidate(itemIndex, raidIndex) == playerName then
+            GiveMasterLoot(itemIndex, raidIndex)
+        end
+    end
+end
+
 function EonEPGP_OnLoad(self)
     local frame = self or _G.EonEPGPFrame
     if frame then
@@ -151,19 +153,20 @@ function EonEPGP_OnLootOpen()
     if numItems <= 0 then return end
 
     local method, masterLooterPartyID = GetLootMethodSafe()
-    local isMasterLooter = (method == "master" and (masterLooterPartyID == 0 or masterLooterPartyID == nil))
+    local isMasterLooter = (method == 2)
     if not isMasterLooter then return end
 
     HideAllLootRows()
     local displayCount = 0
     local minRarity = (EonEPGP and EonEPGP.minRarity) or ns.DEFAULTS.minRarity
     local autolootBoE = EonEPGP and EonEPGP.enableAutolootBoE
+    local autolootBoP = EonEPGP and EonEPGP.enableAutolootBoP
 
-    for i = 1, numItems do
-        local texture, name, _, quality = GetLootSlotInfo(i)
-        local isCoin = LootSlotIsCoin and LootSlotIsCoin(i)
+    for itemIndex = 1, numItems do
+        local texture, name, _, _, quality = GetLootSlotInfo(itemIndex)
+        local isCoin = LootSlotIsCoin and LootSlotIsCoin(itemIndex)
         if not isCoin then
-            local link = GetLootSlotLink(i)
+            local link = GetLootSlotLink(itemIndex)
             local isBoP = IsItemLinkBoP(link)
             if isBoP or not autolootBoE then
                 if quality and quality >= minRarity then
@@ -171,12 +174,11 @@ function EonEPGP_OnLootOpen()
                     CreateOrUpdateLootRow(i, name, texture, link, displayCount)
                     table.insert(activeLoot, { slot = displayCount, name = name, tex = texture, link = link })
                 end
-            elseif GetMasterLootCandidate and GiveMasterLoot then
-                for raidIndex = 1, ns.GetRaidCount() do
-                    if GetMasterLootCandidate(raidIndex) == UnitName("player") then
-                        GiveMasterLoot(i, raidIndex)
-                    end
+                if isBoP and autolootBoP then
+                    GiveItemToMasterLooter(itemIndex)
                 end
+            else
+                GiveItemToMasterLooter(itemIndex)
             end
         end
     end
@@ -189,11 +191,6 @@ end
 function EonEPGP_CloseItemFrame()
     if _G.EpgpLootInteractFrame then _G.EpgpLootInteractFrame:Hide() end
     HideAllLootRows()
-
-    local shouldReload = (EonEPGP and EonEPGP.reloadOnSave ~= nil) and EonEPGP.reloadOnSave or ns.DEFAULTS.reloadOnSave
-    if shouldReload then
-        ReloadUI()
-    end
 end
 
 function EonEPGP_ClearEntries()
@@ -208,32 +205,11 @@ function Prio_Hide()
     if _G.PrioFrame then _G.PrioFrame:Hide() end
 end
 
-local function IsSecretString(val)
-    if type(val) ~= "string" then
-        return true
-    end
-    if issecretvalue and issecretvalue(val) then
-        return true
-    end
-    if C_Secrets and C_Secrets.ShouldBeSecret then
-        local ok, secret = pcall(C_Secrets.ShouldBeSecret, val)
-        if ok and secret then
-            return true
-        end
-    end
-    return false
-end
-
 function EonEPGP_OnEvent(_, event, message, sender)
     if event ~= "CHAT_MSG_WHISPER" or not message or not sender then return end
 
-    if IsSecretString(message) or IsSecretString(sender) then
-        return
-    end
-
     local okLower, lowerMsg = pcall(string.lower, message)
     if not okLower or type(lowerMsg) ~= "string" then
-        ns.Print("Received a whisper that was marked as secret by the game. Could not process it.")
         return
     end
 
