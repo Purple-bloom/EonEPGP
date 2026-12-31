@@ -333,3 +333,24 @@ function EonEPGP_OnExportFrameHide()
         _G.EonEPGPExportEditBox:SetText("")
     end
 end
+
+function EonEPGP_ResetRaidExportBackup()
+    if not IsInRaid() then
+        ns.Print("Reset raid export backup failed: You are not in a raid group.", true)
+        return
+    end
+
+    local prefix = "EonEPGP_LOG"
+    local message = "RESET LOG"
+
+    if C_ChatInfo and C_ChatInfo.SendAddonMessage then
+        C_ChatInfo.SendAddonMessage(prefix, message, "RAID")
+    elseif SendAddonMessage then
+        SendAddonMessage(prefix, message, "RAID")
+    else
+        ns.Print("Reset raid export backup failed: Addon messaging API unavailable.", true)
+        return
+    end
+
+    ns.Print("Sent raid export backup reset request.")
+end

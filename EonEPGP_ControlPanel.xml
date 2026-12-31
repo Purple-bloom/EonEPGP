@@ -70,6 +70,12 @@
                 <Scripts><OnClick>EonEPGP_ShowLastActionExport();</OnClick></Scripts>
             </Button>
 
+            <Button name="$parentResetRaidBackupButton" inherits="UIPanelButtonTemplate" text="Reset raid export backup">
+                <Size x="214" y="22"/>
+                <Anchors><Anchor point="BOTTOMLEFT" relativeTo="$parentLastActionExportButton" relativePoint="TOPLEFT" x="0" y="4"/></Anchors>
+                <Scripts><OnClick>EonEPGP_ResetRaidExportBackup();</OnClick></Scripts>
+            </Button>
+
             <Button name="$parentSaveButton" inherits="UIPanelButtonTemplate" text="Save">
                 <Size x="120" y="22"/>
                 <Anchors><Anchor point="BOTTOMRIGHT" x="-18" y="18"/></Anchors>

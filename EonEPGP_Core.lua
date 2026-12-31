@@ -97,14 +97,30 @@ function ns.RecalculatePlayerPrio(lowerCharName, playerData)
     end
 end
 
+local COMM_PREFIX = "EonEPGP_LOG"
+local MAX_CHUNK_SIZE = 240 -- Leaves room below the 255-byte addon message limit
+
+local function BroadcastLogEntry(entry)
+    if not IsInRaid() then return end
+
+    local len = #entry
+    for i = 1, len, MAX_CHUNK_SIZE do
+        local chunk = string.sub(entry, i, i + MAX_CHUNK_SIZE - 1)
+        C_ChatInfo.SendAddonMessage(COMM_PREFIX, chunk, "RAID")
+    end
+end
+
 function ns.AppendActionLog(entry)
     if not entry or entry == "" then return end
+
     local existing = (EonEPGPData and EonEPGPData.actionLog) or EonEPGPActionLog or ""
     local updated = (existing == "") and entry or (existing .. entry)
     EonEPGPActionLog = updated
     if EonEPGPData then
         EonEPGPData.actionLog = updated
     end
+
+    BroadcastLogEntry(entry)
 end
 
 function ns.BindDatabaseTables(wipePrios)

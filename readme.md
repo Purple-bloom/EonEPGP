@@ -1,5 +1,4 @@
 # EPGP Helper Addon For EPGP WITH GP BIDDING
-Supports a prio import and sorting in the format provided by 
 
 ## What this addon does:
 - It can import prios, characters and settings from https://github.com/Purple-bloom/EPGPHelper
